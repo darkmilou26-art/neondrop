@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Drop - Cyber Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: #070913;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(217, 70, 239, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 40%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 400px;
+            height: 700px;
+            background: rgba(13, 17, 33, 0.75);
+            backdrop-filter: blur(16px);
+            border: 2px solid rgba(217, 70, 239, 0.4);
+            border-radius: 24px;
+            box-shadow: 0 0 30px rgba(217, 70, 239, 0.15), inset 0 0 20px rgba(6, 182, 212, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px;
+            position: relative;
+        }
+        
+        @keyframes shake {
+            0% { transform: translate(0, 0); }
+            20% { transform: translate(-8px, 4px); }
+            40% { transform: translate(8px, -4px); }
+            60% { transform: translate(-4px, -2px); }
+            80% { transform: translate(4px, 2px); }
+            100% { transform: translate(0, 0); }
+        }
+        .shake-effect {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .lang-btn, .home-btn, .sound-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+            padding: 6px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            font-size: 0.75rem;
+        }
+
+        .lang-btn:hover, .home-btn:hover, .sound-btn:hover {
+            background: #d946ef;
+            border-color: #d946ef;
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(217, 70, 239, 0.5);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .lives {
+            color: #fb7185;
+            text-shadow: 0 0 8px rgba(251, 113, 133, 0.6);
+        }
+
+        .center-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        h1 {
+            font-size: 2.6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #06b6d4, #d946ef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            filter: drop-shadow(0 0 15px rgba(217, 70, 239, 0.3));
+        }
+
+        p {
+            color: #94a3b8;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #d946ef, #8b5cf6);
+            color: #ffffff;
+            border: none;
+            padding: 14px 24px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(217, 70, 239, 0.4);
+            transition: all 0.2s ease;
+            width: 100%;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(217, 70, 239, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .rank-badge {
+            font-size: 0.95rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            height: 32px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .fire-rank {
+            background: linear-gradient(90deg, rgba(255, 69, 0, 0.2), rgba(255, 165, 0, 0.2));
+            color: #ffaa00;
+            border-color: rgba(255, 69, 0, 0.5);
+            text-shadow: 0 0 8px #ff4500, 0 0 15px #ff8c00;
+            animation: burnFire 0.6s infinite alternate;
+        }
+
+        @keyframes burnFire {
+            0% { transform: scale(1) rotate(-0.5deg); box-shadow: 0 0 10px rgba(255,69,0,0.3); }
+            100% { transform: scale(1.04) rotate(0.5deg); box-shadow: 0 0 20px rgba(255,140,0,0.6); }
+        }
+
+        .combo-indicator {
+            font-size: 0.85rem;
+            font-weight: 900;
+            color: #facc15;
+            height: 22px;
+            margin-bottom: 6px;
+            text-shadow: 0 0 10px rgba(250, 204, 21, 0.7);
+            letter-spacing: 1px;
+        }
+
+        .timing-area {
+            width: 100%;
+            height: 140px;
+            background: rgba(3, 7, 18, 0.6);
+            border-radius: 16px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+        }
+
+        .target-zone {
+            position: absolute;
+            width: 22%;
+            height: 100%;
+            background: rgba(16, 185, 129, 0.2);
+            border-left: 2px solid #34d399;
+            border-right: 2px solid #34d399;
+            box-shadow: inset 0 0 20px rgba(52, 211, 153, 0.3);
+            left: 50%;
+        }
+
+        .cursor-bar {
+            position: absolute;
+            width: 6px;
+            height: 100%;
+            background: #f43f5e;
+            box-shadow: 0 0 15px #f43f5e, 0 0 5px #ffffff;
+            left: 0%;
+            border-radius: 3px;
+        }
+
+        .action-zone {
+            width: 100%;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn {
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            color: #070913;
+            font-size: 1.3rem;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+
+        .footer-info {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 12px;
+            line-height: 1.4;
+        }
+
+        .contact-link {
+            color: #06b6d4;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .contact-link:hover {
+            text-decoration: underline;
+        }
+
+        .ad-banner {
+            width: 100%;
+            height: 46px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: #475569;
+            margin-top: 10px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .feedback {
+            font-size: 1.2rem;
+            font-weight: 900;
+            height: 28px;
+            margin-bottom: 4px;
+            text-align: center;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .menu-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container" id="gameContainerBox">
+        <header>
+            <div class="top-btns">
+                <button class="lang-btn" onclick="setLanguage('fr')">FR</button>
+                <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+                <button class="lang-btn" onclick="setLanguage('es')">ES</button>
+                <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔊</button>
+                <button class="home-btn" id="homeBtn" onclick="goHome()" data-i18n="home_btn">ACCUEIL</button>
+            </div>
+            <div class="stats-bar">
+                <div class="lives">❤️ <span id="currentLives">3</span></div>
+                <div>🏆 <span id="currentScore">0</span></div>
+            </div>
+        </header>
+
+        <!-- Écran d'accueil -->
+        <div id="startScreen" class="center-screen">
+            <h1>NEON DROP</h1>
+            <p data-i18n="instructions_home">Appuie pour stopper la barre dans la zone verte ! Attention, tu as 3 vies.</p>
+            
+            <div class="menu-btn-group">
+                <button class="btn" onclick="startGame()" data-i18n="play_btn">JOUER</button>
+            </div>
+            
+            <div class="footer-info">
+                <span data-i18n="disclaimer">Jeu gratuit et indépendant. Amuse-toi bien !</span><br>
+                <a href="mailto:darkmilou26@gmail.com" class="contact-link" data-i18n="contact_text">Contact</a><br>
+                <span>© 2026 Neon Drop - Tous droits réservés</span>
+            </div>
+        </div>
+
+        <!-- Écran de jeu -->
+        <div id="gameScreen" class="center-screen hidden">
+            <div class="rank-badge" id="rankBadge"></div>
+            <div class="combo-indicator" id="comboIndicator"></div>
+            <div class="feedback" id="feedbackText"></div>
+            <div class="timing-area" id="timingArea">
+                <div class="target-zone" id="targetZone"></div>
+                <div class="cursor-bar" id="cursorBar"></div>
+            </div>
+            <div class="action-zone">
+                <button class="btn action-btn" id="actionBtn" 
+                    onmousedown="handleAction()" ontouchstart="handleAction()">
+                    <span data-i18n="action_btn">STOPPER !</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Écran de fin de partie -->
+        <div id="gameOverScreen" class="center-screen hidden">
+            <h1 data-i18n="game_over">GAME OVER</h1>
+            <p><span data-i18n="final_score">Score final</span> : <span id="finalScore">0</span></p>
+            <p id="newRecordMsg" style="color: #facc15; font-weight: 900; margin-top: -10px;" class="hidden" data-i18n="new_record">🎉 NOUVEAU RECORD !</p>
+            <button class="btn" onclick="startGame()" style="margin-bottom: 8px;" data-i18n="retry_btn">RÉESSAYER</button>
+            <button class="btn" onclick="shareScore()" style="background: linear-gradient(135deg, #10b981, #059669); color: white; margin-bottom: 8px;" data-i18n="share_btn">PARTAGER</button>
+            <button class="btn" onclick="goHome()" style="background: rgba(255,255,255,0.08); color: #06b6d4;" data-i18n="home_btn">ACCUEIL</button>
+        </div>
+
+        <!-- Emplacement Bannière Publicitaire (Monetag) -->
+        <div class="ad-banner" id="adBanner">
+            <span data-i18n="ad_placeholder">Espace Publicitaire (Monetag)</span>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            fr: {
+                home_btn: "ACCUEIL",
+                instructions_home: "Appuie pour stopper la barre dans la zone verte ! Attention, tu as 3 vies.",
+                play_btn: "JOUER",
+                action_btn: "STOPPER !",
+                game_over: "FIN DE PARTIE",
+                final_score: "Score final",
+                retry_btn: "RÉESSAYER",
+                share_btn: "PARTAGER LE SCORE",
+                perfect: "PARFAIT !",
+                miss: "RATÉ !",
+                new_record: "🎉 NOUVEAU RECORD !",
+                disclaimer: "Jeu gratuit et indépendant. Amuse-toi bien !",
+                contact_text: "Contact",
+                ad_placeholder: "Espace Publicitaire (Monetag)",
+                ranks: [
+                    "🌱 Débutant", 
+                    "⚡ Intermédiaire", 
+                    "🔥 Expert", 
+                    "🚀 Maître", 
+                    "💀 Légende", 
+                    "👑 DIEU DU TIMING", 
+                    "🌌 TRANSCENDANT", 
+                    "⏳ MAÎTRE DU TEMPS", 
+                    "👁️ OMNISCIENT", 
+                    "⚡ L'IMMORTEL DU NÉON"
+                ]
+            },
+            en: {
+                home_btn: "HOME",
+                instructions_home: "Tap to stop the bar in the green zone! Careful, you have 3 lives.",
+                play_btn: "PLAY",
+                action_btn: "STOP!",
+                game_over: "GAME OVER",
+                final_score: "Final score",
+                retry_btn: "RETRY",
+                share_btn: "SHARE SCORE",
+                perfect: "PERFECT!",
+                miss: "MISS!",
+                new_record: "🎉 NEW HIGH SCORE!",
+                disclaimer: "Free independent game. Have fun!",
+                contact_text: "Contact",
+                ad_placeholder: "Ad Space (Monetag)",
+                ranks: [
+                    "🌱 Beginner", 
+                    "⚡ Intermediate", 
+                    "🔥 Expert", 
+                    "🚀 Master", 
+                    "💀 Legend", 
+                    "👑 TIMING GOD", 
+                    "🌌 TRANSCENDENT", 
+                    "⏳ TIME MASTER", 
+                    "👁️ OMNISCIENT", 
+                    "⚡ THE NEON IMMORTAL"
+                ]
+            },
+            es: {
+                home_btn: "INICIO",
+                instructions_home: "¡Pulsa para detener la barra en la zona verde! Cuidado, tienes 3 vidas.",
+                play_btn: "JUGAR",
+                action_btn: "¡DETENER!",
+                game_over: "FIN DEL JUEGO",
+                final_score: "Puntuación final",
+                retry_btn: "REINTENTAR",
+                share_btn: "COMPARTIR PUNTUACIÓN",
+                perfect: "¡PERFECTO!",
+                miss: "¡FALLO!",
+                new_record: "🎉 ¡NUEVO RÉCORD!",
+                disclaimer: "Juego gratuito e independiente. ¡Diviértete!",
+                contact_text: "Contacto",
+                ad_placeholder: "Espacio Publicitario (Monetag)",
+                ranks: [
+                    "🌱 Principiante", 
+                    "⚡ Intermedio", 
+                    "🔥 Experto", 
+                    "🚀 Maestro", 
+                    "💀 Leyenda", 
+                    "👑 DIOS DEL TIEMPO", 
+                    "🌌 TRASCENDENTE", 
+                    "⏳ MAESTRO DEL TIEMPO", 
+                    "👁️ OMNISCIENTE", 
+                    "⚡ EL INMORTAL DE NEÓN"
+                ]
+            }
+        };
+
+        let currentLang = 'fr';
+        let score = 0;
+        let lives = 3;
+        let highScore = localStorage.getItem('neonDropHighScore') || 0;
+        let gameInterval;
+        let cursorPosition = 0;
+        let direction = 1;
+        let speed = 2.2;
+        let isPlaying = false;
+        let soundEnabled = true;
+        let comboStreak = 0;
+        const targetSize = 22;
+
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+                gainNode.gain.setValueAtTime(0.15, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } else if (type === 'bounce') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(110, now + 0.04);
+                gainNode.gain.setValueAtTime(0.08, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
+                osc.start(now);
+                osc.stop(now + 0.04);
+            } else if (type === 'success') {
+                osc.type = 'triangle';
+                let baseFreq = 587.33 + Math.min(comboStreak * 50, 400);
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.setValueAtTime(baseFreq * 1.5, now + 0.1);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'fail') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(80, now + 0.25);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            } else if (type === 'gameover') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 0.5);
+                gainNode.gain.setValueAtTime(0.25, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggle');
+            btn.innerText = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('click');
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            updateTexts();
+            updateRankDisplay();
+            playSound('click');
+        }
+
+        function updateTexts() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+        }
+
+        function getRank(currentScore) {
+            const ranks = translations[currentLang].ranks;
+            if (currentScore < 300) return { text: ranks[0], fire: false };
+            if (currentScore < 700) return { text: ranks[1], fire: false };
+            if (currentScore < 1200) return { text: ranks[2], fire: true };
+            if (currentScore < 1800) return { text: ranks[3], fire: true };
+            if (currentScore < 2500) return { text: ranks[4], fire: true };
+            if (currentScore < 3500) return { text: ranks[5], fire: true };
+            if (currentScore < 4500) return { text: ranks[6], fire: true };
+            if (currentScore < 6000) return { text: ranks[7], fire: true };
+            if (currentScore < 8000) return { text: ranks[8], fire: true };
+            return { text: ranks[9], fire: true };
+        }
+
+        function updateRankDisplay() {
+            const rankInfo = getRank(score);
+            const badge = document.getElementById('rankBadge');
+            badge.innerText = rankInfo.text;
+            
+            if (rankInfo.fire) {
+                badge.className = "rank-badge fire-rank";
+            } else {
+                badge.className = "rank-badge";
+                badge.style.color = "#06b6d4";
+                badge.style.borderColor = "rgba(6, 182, 212, 0.4)";
+                badge.style.textShadow = "0 0 6px rgba(6,182,212,0.4)";
+            }
+        }
+
+        function goHome() {
+            isPlaying = false;
+            clearInterval(gameInterval);
+            playSound('click');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        function startGame() {
+            playSound('click');
+            score = 0;
+            comboStreak = 0;
+            lives = 3;
+            speed = 2.2;
+            
+            document.getElementById('currentScore').innerText = score;
+            document.getElementById('currentLives').innerText = lives;
+            document.getElementById('comboIndicator').innerText = '';
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('feedbackText').innerText = '';
+            
+            updateRankDisplay();
+            document.getElementById('targetZone').style.width = targetSize + '%';
+            isPlaying = true;
+            randomizeTarget();
+            startLoop();
+        }
+
+        function randomizeTarget() {
+            const targetZone = document.getElementById('targetZone');
+            const randomLeft = Math.floor(Math.random() * (70 - targetSize)) + 15;
+            targetZone.style.left = randomLeft + '%';
+        }
+
+        function startLoop() {
+            clearInterval(gameInterval);
+            cursorPosition = 0;
+            direction = 1;
+
+            gameInterval = setInterval(() => {
+                if (!isPlaying) return;
+                cursorPosition += speed * direction;
+                
+                if (cursorPosition >= 96) {
+                    cursorPosition = 96;
+                    direction *= -1;
+                    playSound('bounce');
+                } else if (cursorPosition <= 0) {
+                    cursorPosition = 0;
+                    direction *= -1;
+                    playSound('bounce');
+                }
+
+                document.getElementById('cursorBar').style.left = cursorPosition + '%';
+            }, 20);
+        }
+
+        function triggerScreenShake() {
+            const container = document.getElementById('gameContainerBox');
+            container.classList.add('shake-effect');
+            setTimeout(() => {
+                container.classList.remove('shake-effect');
+            }, 300);
+        }
+
+        function handleAction() {
+            if (!isPlaying) return;
+            isPlaying = false;
+            clearInterval(gameInterval);
+            
+            const targetZone = document.getElementById('targetZone');
+            const targetLeft = parseFloat(targetZone.style.left);
+            const feedbackEl = document.getElementById('feedbackText');
+            const comboEl = document.getElementById('comboIndicator');
+
+            if (cursorPosition >= targetLeft && cursorPosition <= (targetLeft + targetSize)) {
+                comboStreak++;
+                let pointsEarned = 100 * comboStreak;
+                score += pointsEarned;
+                speed += 0.3;
+
+                document.getElementById('currentScore').innerText = score;
+                updateRankDisplay();
+                playSound('success');
+                
+                feedbackEl.style.color = '#34d399';
+                feedbackEl.innerText = `${translations[currentLang].perfect} +${pointsEarned}`;
+                
+                if (comboStreak > 1) {
+                    comboEl.innerText = `🔥 COMBO x${comboStreak} !`;
+                } else {
+                    comboEl.innerText = '';
+                }
+                
+                setTimeout(() => {
+                    feedbackEl.innerText = '';
+                    randomizeTarget();
+                    isPlaying = true;
+                    startLoop();
+                }, 500);
+            } else {
+                comboStreak = 0;
+                comboEl.innerText = '';
+                lives--;
+                document.getElementById('currentLives').innerText = lives;
+                feedbackEl.style.color = '#fb7185';
+                feedbackEl.innerText = translations[currentLang].miss;
+
+                triggerScreenShake();
+
+                if (lives <= 0) {
+                    playSound('gameover');
+                } else {
+                    playSound('fail');
+                }
+
+                setTimeout(() => {
+                    feedbackEl.innerText = '';
+                    if (lives <= 0) {
+                        endGame();
+                    } else {
+                        randomizeTarget();
+                        isPlaying = true;
+                        startLoop();
+                    }
+                }, 700);
+            }
+        }
+
+        function endGame() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+            document.getElementById('finalScore').innerText = score;
+
+            const newRecordMsg = document.getElementById('newRecordMsg');
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('neonDropHighScore', highScore);
+                newRecordMsg.innerText = translations[currentLang].new_record;
+                newRecordMsg.classList.remove('hidden');
+            } else {
+                newRecordMsg.classList.add('hidden');
+            }
+        }
+
+        function shareScore() {
+            playSound('click');
+            let text = "";
+            if (currentLang === 'fr') {
+                text = `J'ai atteint le score de ${score} sur Neon Drop ! Peux-tu me battre ?`;
+            } else if (currentLang === 'en') {
+                text = `I scored ${score} points on Neon Drop! Can you beat me?`;
+            } else {
+                text = `¡Obtuve ${score} puntos en Neon Drop! ¿Puedes ganarme?`;
+            }
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Neon Drop',
+                    text: text,
+                    url: window.location.href,
+                }).catch(() => {});
+            } else {
+                navigator.clipboard.writeText(text);
+                alert(currentLang === 'fr' ? "Score copié !" : currentLang === 'en' ? "Score copied!" : "¡Puntuación copiada!");
+            }
+        }
+    </script>
+</body>
+</html>
